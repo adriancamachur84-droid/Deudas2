@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deudas Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root {
+    --bg:#07070F; --s1:#0D0D1A; --s2:#131320; --border:#1C1C30;
+    --text:#E4E4F0; --muted:#454560;
+    --red:#FF3D5A; --orange:#FF8C42; --green:#00D68F;
+    --blue:#4D9FFF; --yellow:#FFD166; --purple:#A78BFA;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+
+.header{background:linear-gradient(135deg,#0D0D1A,#130D20);border-bottom:1px solid var(–border);padding:24px 20px 20px;}
+.header-inner{max-width:480px;margin:0 auto;}
+.brand{font-size:10px;letter-spacing:4px;color:var(–muted);margin-bottom:4px;}
+.big-title{font-family:‘Bebas Neue’,sans-serif;font-size:36px;letter-spacing:2px;line-height:1;}
+.big-title span{color:var(–red);}
+.total-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px;padding-top:16px;border-top:1px solid var(–border);}
+.total-left .lbl{font-size:9px;letter-spacing:3px;color:var(–muted);margin-bottom:4px;}
+.total-left .amount{font-family:‘Bebas Neue’,sans-serif;font-size:38px;color:var(–red);letter-spacing:1px;}
+.total-left .paid-line{font-size:12px;color:var(–green);margin-top:2px;}
+.phase-badge{text-align:right;}
+.phase-badge .ph-lbl{font-size:9px;letter-spacing:3px;color:var(–muted);margin-bottom:4px;}
+.ph-name{font-family:‘Bebas Neue’,sans-serif;font-size:20px;letter-spacing:1px;padding:4px 12px;border-radius:6px;}
+
+.bar-wrap{max-width:480px;margin:14px auto 0;padding:0 20px;}
+.bar-info{display:flex;justify-content:space-between;font-size:11px;color:var(–muted);margin-bottom:6px;}
+.bar-bg{height:8px;background:var(–s2);border-radius:99px;overflow:hidden;border:1px solid var(–border);}
+.bar-fill{height:100%;border-radius:99px;transition:width 0.6s cubic-bezier(.34,1.56,.64,1);}
+
+.tabs{display:flex;max-width:480px;margin:0 auto;padding:14px 20px 0;gap:8px;}
+.tab-btn{flex:1;padding:9px 6px;background:transparent;border:1px solid var(–border);border-radius:8px 8px 0 0;cursor:pointer;font-family:‘DM Sans’,sans-serif;font-size:11px;letter-spacing:2px;color:var(–muted);transition:all 0.2s;}
+.tab-btn.active{background:var(–s1);border-color:var(–s2);color:var(–text);}
+
+.main{max-width:480px;margin:0 auto;padding:0 20px 60px;background:var(–s1);border:1px solid var(–border);border-top:none;border-radius:0 0 16px 16px;}
+.hidden{display:none;}
+.sec{padding-top:16px;}
+.sec-title{font-size:10px;letter-spacing:3px;color:var(–muted);margin-bottom:14px;}
+
+.debt-card{background:var(–s2);border:1px solid var(–border);border-radius:14px;padding:18px;margin-bottom:14px;transition:border-color 0.2s;}
+.debt-card.liquidated{opacity:0.5;border-color:var(–green);}
+.dc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.dc-name{font-size:16px;font-weight:600;}
+.badge{font-size:9px;letter-spacing:2px;padding:3px 8px;border-radius:99px;font-weight:600;}
+.badge-critica{background:rgba(255,61,90,0.15);color:var(–red);border:1px solid rgba(255,61,90,0.3);}
+.badge-alta{background:rgba(255,140,66,0.15);color:var(–orange);border:1px solid rgba(255,140,66,0.3);}
+.badge-baja{background:rgba(77,159,255,0.15);color:var(–blue);border:1px solid rgba(77,159,255,0.3);}
+.badge-fija{background:rgba(167,139,250,0.15);color:var(–purple);border:1px solid rgba(167,139,250,0.3);}
+.badge-done{background:rgba(0,214,143,0.15);color:var(–green);border:1px solid rgba(0,214,143,0.3);}
+
+.dc-amounts{display:flex;gap:16px;margin-bottom:14px;}
+.amt-blk .amt-lbl{font-size:9px;letter-spacing:2px;color:var(–muted);margin-bottom:3px;}
+.amt-blk .amt-val{font-family:‘Bebas Neue’,sans-serif;font-size:22px;letter-spacing:1px;}
+
+.dc-bar-bg{height:6px;background:var(–bg);border-radius:99px;overflow:hidden;margin-bottom:10px;}
+.dc-bar-fill{height:100%;border-radius:99px;transition:width 0.6s ease;}
+.dc-meta{display:flex;justify-content:space-between;font-size:11px;color:var(–muted);}
+
+.cuota-box{background:var(–bg);border:1px solid var(–border);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.cuota-lbl{font-size:12px;color:var(–muted);}
+.cuota-val{font-family:‘Bebas Neue’,sans-serif;font-size:28px;color:var(–purple);letter-spacing:1px;}
+.cuota-note{font-size:11px;color:var(–muted);text-align:right;}
+
+.pay-btn{width:100%;margin-top:12px;padding:10px;background:transparent;border:1px dashed var(–border);border-radius:8px;color:var(–muted);cursor:pointer;font-family:‘DM Sans’,sans-serif;font-size:12px;letter-spacing:1px;transition:all 0.2s;}
+.pay-btn:active{background:var(–border);}
+
+.modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.85);align-items:flex-end;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(–s1);border:1px solid var(–border);border-radius:20px 20px 0 0;padding:24px 20px 40px;width:100%;max-width:480px;}
+.modal-title{font-family:‘Bebas Neue’,sans-serif;font-size:24px;letter-spacing:1px;margin-bottom:4px;}
+.modal-sub{font-size:12px;color:var(–muted);margin-bottom:20px;}
+.modal input{width:100%;padding:14px 16px;background:var(–s2);border:1px solid var(–border);border-radius:10px;color:var(–text);font-family:‘DM Sans’,sans-serif;font-size:16px;margin-bottom:12px;outline:none;}
+.modal input:focus{border-color:var(–blue);}
+.modal-btns{display:flex;gap:10px;}
+.btn-confirm{flex:1;padding:14px;background:var(–green);border:none;border-radius:10px;color:#000;font-family:‘DM Sans’,sans-serif;font-weight:600;font-size:14px;cursor:pointer;}
+.btn-cancel{padding:14px 20px;background:transparent;border:1px solid var(–border);border-radius:10px;color:var(–muted);font-family:‘DM Sans’,sans-serif;cursor:pointer;}
+
+.history-list{margin-top:12px;}
+.h-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(–border);font-size:12px;}
+.h-item:last-child{border-bottom:none;}
+.h-date{color:var(–muted);}
+.h-amount{color:var(–green);font-weight:600;}
+.h-del{background:none;border:none;color:var(–muted);cursor:pointer;font-size:14px;padding:0 4px;}
+
+.wc{background:var(–s2);border:1px solid var(–border);border-radius:14px;padding:18px;margin-bottom:14px;}
+.wc-title{font-size:10px;letter-spacing:3px;color:var(–muted);margin-bottom:14px;}
+.wc-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.wc-lbl{font-size:13px;color:var(–text);}
+.wc-input{width:130px;padding:8px 12px;background:var(–bg);border:1px solid var(–border);border-radius:8px;color:var(–text);font-family:‘DM Sans’,sans-serif;font-size:14px;text-align:right;outline:none;}
+.wc-input:focus{border-color:var(–blue);}
+.wc-div{height:1px;background:var(–border);margin:12px 0;}
+.wc-result{display:flex;justify-content:space-between;align-items:center;}
+.wc-res-lbl{font-size:13px;font-weight:600;}
+.wc-res-val{font-family:‘Bebas Neue’,sans-serif;font-size:24px;letter-spacing:1px;}
+
+.phase-card{background:var(–s2);border:1px solid var(–border);border-radius:14px;padding:18px;margin-bottom:12px;}
+.ph-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.ph-num{font-family:‘Bebas Neue’,sans-serif;font-size:28px;letter-spacing:1px;}
+.ph-period{font-size:11px;color:var(–muted);text-align:right;margin-top:4px;}
+.ph-goal{font-size:13px;color:var(–text);margin-bottom:8px;}
+.ph-status{font-size:10px;letter-spacing:2px;padding:4px 10px;border-radius:99px;display:inline-block;}
+.st-active{background:rgba(255,209,102,0.15);color:var(–yellow);border:1px solid rgba(255,209,102,0.3);}
+.st-pending{background:rgba(70,70,100,0.3);color:var(–muted);border:1px solid var(–border);}
+.st-done{background:rgba(0,214,143,0.15);color:var(–green);border:1px solid rgba(0,214,143,0.3);}
+
+.celebration{display:none;position:fixed;inset:0;z-index:300;align-items:center;justify-content:center;background:rgba(0,0,0,0.9);flex-direction:column;gap:12px;}
+.celebration.show{display:flex;}
+.celeb-emoji{font-size:64px;}
+.celeb-title{font-family:‘Bebas Neue’,sans-serif;font-size:32px;color:var(–green);letter-spacing:2px;}
+.celeb-sub{font-size:14px;color:var(–muted);}
+</style>
+
+</head>
+<body>
+
+<div class="celebration" id="celebration">
+  <div class="celeb-emoji">&#127881;</div>
+  <div class="celeb-title">DEUDA LIQUIDADA</div>
+  <div class="celeb-sub">Un acreedor menos. Sigue asi.</div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Registrar Pago</div>
+    <div class="modal-sub" id="modalSub">Cuanto pagaste?</div>
+    <input type="number" id="payInput" placeholder="0.00" inputmode="decimal">
+    <input type="date" id="payDate">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-confirm" onclick="confirmPay()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="brand">DESTRUCTOR DE DEUDAS</div>
+    <div class="big-title">DEUDA<span>S</span> TRACKER</div>
+    <div class="total-row">
+      <div class="total-left">
+        <div class="lbl">SALDO TOTAL</div>
+        <div class="amount" id="totalAmount">$0</div>
+        <div class="paid-line" id="totalPaid">abajo $0 pagado</div>
+      </div>
+      <div class="phase-badge">
+        <div class="ph-lbl">FASE ACTUAL</div>
+        <div class="ph-name" id="phaseName" style="background:rgba(255,209,102,0.15);color:#FFD166;border:1px solid rgba(255,209,102,0.3)">FASE 1</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="bar-wrap">
+  <div class="bar-info"><span>Progreso total</span><span id="overallPct">0%</span></div>
+  <div class="bar-bg"><div class="bar-fill" id="overallFill" style="width:0%;background:linear-gradient(90deg,#FF3D5A,#FF8C42)"></div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" id="tabD" onclick="switchTab('deudas')">DEUDAS</button>
+  <button class="tab-btn" id="tabS" onclick="switchTab('semanal')">SEMANAL</button>
+  <button class="tab-btn" id="tabF" onclick="switchTab('fases')">FASES</button>
+</div>
+
+<!-- DEUDAS -->
+
+<div class="main" id="secDeudas">
+  <div class="sec">
+    <div class="sec-title">MIS DEUDAS</div>
+    <div id="debtCards"></div>
+  </div>
+</div>
+
+<!-- SEMANAL -->
+
+<div class="main hidden" id="secSemanal">
+  <div class="sec">
+    <div class="sec-title">CONTROL SEMANAL</div>
+    <div class="wc">
+      <div class="wc-title">INGRESOS ESTA SEMANA</div>
+      <div class="wc-row"><div class="wc-lbl">Sueldo (semanal)</div><input class="wc-input" id="wSueldo" type="number" placeholder="1500" oninput="calcWeekly()"></div>
+      <div class="wc-row"><div class="wc-lbl">Empanadas</div><input class="wc-input" id="wEmpanadas" type="number" placeholder="1250" oninput="calcWeekly()"></div>
+      <div class="wc-div"></div>
+      <div class="wc-result"><div class="wc-res-lbl">TOTAL INGRESOS</div><div class="wc-res-val" id="wTotal" style="color:var(--green)">$0</div></div>
+    </div>
+    <div class="wc">
+      <div class="wc-title">SALIDAS FIJAS</div>
+      <div class="wc-row"><div class="wc-lbl">Prestamo Stori (quincena)</div><input class="wc-input" id="wStori" type="number" placeholder="750" oninput="calcWeekly()"></div>
+      <div class="wc-row"><div class="wc-lbl">Telcel</div><input class="wc-input" id="wTelcel" type="number" placeholder="140" oninput="calcWeekly()"></div>
+      <div class="wc-row"><div class="wc-lbl">Gastos basicos</div><input class="wc-input" id="wGastos" type="number" placeholder="875" oninput="calcWeekly()"></div>
+      <div class="wc-div"></div>
+      <div class="wc-result"><div class="wc-res-lbl">DISPONIBLE PARA DEUDA</div><div class="wc-res-val" id="wDisponible" style="color:var(--yellow)">$0</div></div>
+    </div>
+    <div class="wc">
+      <div class="wc-title">META ESTA SEMANA</div>
+      <div class="wc-row" style="margin-bottom:0"><div class="wc-lbl" style="font-weight:600">Necesitas juntar</div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--red)">$1,250</div></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px;">Para liquidar al tio antes del 10 de mayo</div>
+      <div class="wc-div"></div>
+      <div class="wc-result"><div class="wc-res-lbl">DIFERENCIA</div><div class="wc-res-val" id="wDiff" style="color:var(--muted)">$0</div></div>
+    </div>
+    <div style="background:rgba(255,61,90,0.08);border:1px solid rgba(255,61,90,0.2);border-radius:12px;padding:14px;margin-bottom:14px;">
+      <div style="font-size:10px;letter-spacing:2px;color:var(--red);margin-bottom:8px;">REGLA DE ORO</div>
+      <div style="font-size:13px;line-height:1.8;">Zero compras con tarjeta<br>Todo excedente a la meta<br>Revisa esto cada lunes</div>
+    </div>
+  </div>
+</div>
+
+<!-- FASES -->
+
+<div class="main hidden" id="secFases">
+  <div class="sec">
+    <div class="sec-title">PLAN DE ATAQUE</div>
+    <div class="phase-card">
+      <div class="ph-header">
+        <div><div class="ph-num" style="color:var(--red)">FASE 1</div><div class="ph-goal">Juntar $10,000 para el tio</div><div class="ph-status st-active">EN CURSO</div></div>
+        <div class="ph-period">Marzo - 10 Mayo<br><span style="color:var(--red)">~8 semanas</span></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px;">- Demas deudas: solo pago minimo<br>- 100% del excedente al fondo del tio<br>- Meta semanal: $1,250 MXN<br>- Si falta: subir ventas de empanadas</div>
+    </div>
+    <div class="phase-card">
+      <div class="ph-header">
+        <div><div class="ph-num" style="color:var(--muted)">FASE 2</div><div class="ph-goal">Liquidar Mercado Pago + atacar Stori</div><div class="ph-status st-pending">PENDIENTE</div></div>
+        <div class="ph-period">Mayo - Junio</div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px;">- Mercado Pago: liquidar en mayo<br>- Tarjeta Stori: pago agresivo mensual<br>- Todo el flujo liberado va a Stori</div>
+    </div>
+    <div class="phase-card">
+      <div class="ph-header">
+        <div><div class="ph-num" style="color:var(--muted)">FASE 3</div><div class="ph-goal">Destruir tarjeta Stori</div><div class="ph-status st-pending">PENDIENTE</div></div>
+        <div class="ph-period">Junio - Agosto</div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px;">- $3,900/mes directo a Stori<br>- Junio: bajando saldo agresivamente<br>- Agosto: <span style="color:var(--green)">$0 liquidado</span></div>
+    </div>
+    <div style="background:rgba(0,214,143,0.08);border:1px solid rgba(0,214,143,0.2);border-radius:12px;padding:16px;">
+      <div style="font-size:10px;letter-spacing:2px;color:var(--green);margin-bottom:6px;">META FINAL</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--green);letter-spacing:1px;">LIBRE EN AGOSTO 2025</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">Despues: fondo de emergencia $5,000-6,000</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEBTS_DEFAULT = [
+  { id:1, name:"Deuda con Tio",        original:10000, current:10000, color:"#FF3D5A", badge:"critica", due:"10 de Mayo",     quincenal:false },
+  { id:2, name:"Tarjeta Stori",         original:12557, current:12557, color:"#FF8C42", badge:"alta",    due:"Agosto 2025",   quincenal:false },
+  { id:3, name:"Credito Mercado Pago",  original:9710,  current:9710,  color:"#4D9FFF", badge:"baja",    due:"Mayo 2025",     quincenal:false },
+  { id:4, name:"Prestamo Stori",        original:0,     current:0,     color:"#A78BFA", badge:"fija",    due:"Cada quincena", quincenal:true,  cuota:1500 },
+];
+
+let state = JSON.parse(localStorage.getItem("deudas_v4") || "null");
+if (!state) {
+  state = { debts: JSON.parse(JSON.stringify(DEBTS_DEFAULT)), payments:{} };
+  save();
+}
+
+function save(){ localStorage.setItem("deudas_v4", JSON.stringify(state)); }
+
+let activeDebtId = null;
+
+function fmt(n){ return "$" + Math.round(n).toLocaleString("es-MX"); }
+
+function switchTab(t){
+  document.getElementById("secDeudas").classList.toggle("hidden", t!=="deudas");
+  document.getElementById("secSemanal").classList.toggle("hidden", t!=="semanal");
+  document.getElementById("secFases").classList.toggle("hidden", t!=="fases");
+  document.getElementById("tabD").className = "tab-btn"+(t==="deudas"?" active":"");
+  document.getElementById("tabS").className = "tab-btn"+(t==="semanal"?" active":"");
+  document.getElementById("tabF").className = "tab-btn"+(t==="fases"?" active":"");
+}
+
+function renderAll(){ renderHeader(); renderCards(); }
+
+function renderHeader(){
+  const activeDebts = state.debts.filter(d => !d.quincenal);
+  const totalOrig   = activeDebts.reduce((a,d)=>a+d.original,0);
+  const totalCurr   = activeDebts.reduce((a,d)=>a+d.current,0);
+  const totalPaid   = totalOrig - totalCurr;
+  const pct         = totalOrig ? Math.round(totalPaid/totalOrig*100) : 0;
+
+  document.getElementById("totalAmount").textContent = fmt(totalCurr);
+  document.getElementById("totalPaid").textContent   = "Pagado: " + fmt(totalPaid);
+  document.getElementById("overallPct").textContent  = pct + "%";
+  document.getElementById("overallFill").style.width = pct + "%";
+
+  const tio   = state.debts.find(d=>d.id===1);
+  const mp    = state.debts.find(d=>d.id===3);
+  const stori = state.debts.find(d=>d.id===2);
+  let phase="FASE 1", pc="#FFD166", pb="rgba(255,209,102,0.15)", pbd="rgba(255,209,102,0.3)";
+  if(tio.current<=0 && mp.current<=0 && stori.current>0){ phase="FASE 3"; pc="#FF8C42"; pb="rgba(255,140,66,0.15)"; pbd="rgba(255,140,66,0.3)"; }
+  else if(tio.current<=0){ phase="FASE 2"; pc="#4D9FFF"; pb="rgba(77,159,255,0.15)"; pbd="rgba(77,159,255,0.3)"; }
+  if(totalCurr<=0){ phase="LIBRE!"; pc="#00D68F"; pb="rgba(0,214,143,0.15)"; pbd="rgba(0,214,143,0.3)"; }
+  const pn=document.getElementById("phaseName");
+  pn.textContent=phase; pn.style.background=pb; pn.style.color=pc; pn.style.border="1px solid "+pbd;
+}
+
+function renderCards(){
+  const c = document.getElementById("debtCards");
+  c.innerHTML = "";
+  state.debts.forEach(debt => {
+    const payments = state.payments[debt.id] || [];
+    const card = document.createElement("div");
+
+    if(debt.quincenal){
+      // Prestamo Stori fijo - special card
+      const totalPagado = payments.reduce((a,p)=>a+p.amount,0);
+      card.className = "debt-card";
+      card.innerHTML = `
+        <div class="dc-top">
+          <div class="dc-name">${debt.name}</div>
+          <div class="badge badge-fija">FIJA</div>
+        </div>
+        <div class="cuota-box">
+          <div>
+            <div class="cuota-lbl">CUOTA QUINCENA</div>
+            <div class="cuota-val">${fmt(debt.cuota)}</div>
+          </div>
+          <div class="cuota-note">
+            <div style="font-size:10px;letter-spacing:2px;color:var(--muted)">PAGADO TOTAL</div>
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:#A78BFA">${fmt(totalPagado)}</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Cada quincena: $1,500 obligatorio</div>
+        <button class="pay-btn" onclick="openModal(${debt.id})">+ Registrar pago quincena</button>
+        ${payments.length>0?`
+          <div class="history-list">
+            <div style="font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:12px;margin-bottom:4px;">HISTORIAL</div>
+            ${payments.slice().reverse().map(p=>`
+              <div class="h-item">
+                <span class="h-date">${p.date}</span>
+                <span class="h-amount">+${fmt(p.amount)}</span>
+                <button class="h-del" onclick="deletePay(${debt.id},'${p.id}')">x</button>
+              </div>
+            `).join("")}
+          </div>
+        `:""}
+      `;
+    } else {
+      const paid = debt.original - debt.current;
+      const pct  = Math.min(100, Math.round(paid/debt.original*100));
+      const done = debt.current <= 0;
+      const badgeClass = done ? "badge-done" : "badge-"+debt.badge;
+      const badgeText  = done ? "LIQUIDADA" : debt.badge.toUpperCase();
+      card.className = "debt-card" + (done?" liquidated":"");
+      card.innerHTML = `
+        <div class="dc-top">
+          <div class="dc-name">${debt.name}</div>
+          <div class="badge ${badgeClass}">${badgeText}</div>
+        </div>
+        <div class="dc-amounts">
+          <div class="amt-blk"><div class="amt-lbl">SALDO ACTUAL</div><div class="amt-val" style="color:${done?'#00D68F':debt.color}">${fmt(Math.max(0,debt.current))}</div></div>
+          <div class="amt-blk"><div class="amt-lbl">PAGADO</div><div class="amt-val" style="color:#00D68F">${fmt(paid)}</div></div>
+          <div class="amt-blk"><div class="amt-lbl">ORIGINAL</div><div class="amt-val" style="color:var(--muted)">${fmt(debt.original)}</div></div>
+        </div>
+        <div class="dc-bar-bg"><div class="dc-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,${debt.color},${debt.color}88)"></div></div>
+        <div class="dc-meta"><span>${pct}% liquidado</span><span>Fecha: ${debt.due}</span></div>
+        ${!done?`<button class="pay-btn" onclick="openModal(${debt.id})">+ Registrar pago</button>`:""}
+        ${payments.length>0?`
+          <div class="history-list">
+            <div style="font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:12px;margin-bottom:4px;">HISTORIAL</div>
+            ${payments.slice().reverse().map(p=>`
+              <div class="h-item">
+                <span class="h-date">${p.date}</span>
+                <span class="h-amount">+${fmt(p.amount)}</span>
+                <button class="h-del" onclick="deletePay(${debt.id},'${p.id}')">x</button>
+              </div>
+            `).join("")}
+          </div>
+        `:""}
+      `;
+    }
+    c.appendChild(card);
+  });
+}
+
+function openModal(debtId){
+  activeDebtId = debtId;
+  const debt = state.debts.find(d=>d.id===debtId);
+  document.getElementById("modalTitle").textContent = "Pago - " + debt.name;
+  document.getElementById("modalSub").textContent = debt.quincenal
+    ? "Cuota quincena: " + fmt(debt.cuota)
+    : "Saldo actual: " + fmt(debt.current);
+  document.getElementById("payInput").value = debt.quincenal ? debt.cuota : "";
+  document.getElementById("payDate").value = new Date().toISOString().split("T")[0];
+  document.getElementById("modalOverlay").classList.add("show");
+}
+
+function closeModal(){
+  document.getElementById("modalOverlay").classList.remove("show");
+  activeDebtId = null;
+}
+
+function confirmPay(){
+  const amount = parseFloat(document.getElementById("payInput").value);
+  const date   = document.getElementById("payDate").value;
+  if(!amount||amount<=0) return;
+  const debt = state.debts.find(d=>d.id===activeDebtId);
+  if(!debt.quincenal) debt.current = Math.max(0, debt.current - amount);
+  if(!state.payments[activeDebtId]) state.payments[activeDebtId]=[];
+  state.payments[activeDebtId].push({id:Date.now().toString(), amount, date});
+  save();
+  closeModal();
+  if(!debt.quincenal && debt.current<=0){
+    const cel=document.getElementById("celebration");
+    cel.classList.add("show");
+    setTimeout(()=>cel.classList.remove("show"),3500);
+  }
+  renderAll();
+}
+
+function deletePay(debtId, payId){
+  const pay=(state.payments[debtId]||[]).find(p=>p.id===payId);
+  if(!pay) return;
+  const debt=state.debts.find(d=>d.id===debtId);
+  if(!debt.quincenal) debt.current=Math.min(debt.original, debt.current+pay.amount);
+  state.payments[debtId]=state.payments[debtId].filter(p=>p.id!==payId);
+  save();
+  renderAll();
+}
+
+function calcWeekly(){
+  const sueldo    = parseFloat(document.getElementById("wSueldo").value)||0;
+  const empanadas = parseFloat(document.getElementById("wEmpanadas").value)||0;
+  const stori     = parseFloat(document.getElementById("wStori").value)||0;
+  const telcel    = parseFloat(document.getElementById("wTelcel").value)||0;
+  const gastos    = parseFloat(document.getElementById("wGastos").value)||0;
+  const total     = sueldo + empanadas;
+  const salidas   = stori + telcel + gastos;
+  const disp      = total - salidas;
+  const diff      = disp - 1250;
+  document.getElementById("wTotal").textContent     = fmt(total);
+  document.getElementById("wDisponible").textContent= fmt(disp);
+  const de=document.getElementById("wDiff");
+  de.textContent=(diff>=0?"+":"")+fmt(diff);
+  de.style.color=diff>=0?"var(--green)":"var(--red)";
+}
+
+renderAll();
+</script>
+
+</body>
+</html>
